@@ -4,8 +4,6 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const filter = $('#group-filter');
 const joinDialog = $('#join-dialog');
 const joinForm = $('#join-form');
-const manageDialog = $('#manage-dialog');
-const manageForm = $('#manage-form');
 const members = $('#members');
 const addMember = $('#add-member');
 const manage = $('#manage');
@@ -14,9 +12,7 @@ const statusNames = {waiting: 'В очереди', active: 'На сдаче', do
 const emptyMessages = {waiting: 'В очереди пока никого нет', active: 'Сейчас никто не сдаёт', done: 'Пока нет завершённых заявок'};
 let tickets = [];
 let hasLoaded = false;
-let pinRequired = true;
 let managing = false;
-let teacherPin = '';
 let myTicket = null;
 let toastTimer;
 let readVersion = 0;
@@ -126,7 +122,6 @@ async function refresh() {
   try {
     const result = await api('/api/queue');
     if (version !== readVersion) return;
-    pinRequired = result.pin_required;
     hasLoaded = true;
     const snapshot = JSON.stringify(result.tickets);
     if (snapshot !== lastData) {
@@ -245,43 +240,14 @@ joinForm.addEventListener('submit', async event => {
 
 function setManaging(value) {
   managing = value;
-  if (!value) teacherPin = '';
   $('span', manage).textContent = value ? 'Выйти из управления' : 'Управление очередью';
   manage.setAttribute('aria-pressed', String(value));
   renderBoard();
 }
 
 manage.addEventListener('click', () => {
-  if (managing) {
-    setManaging(false);
-    toast('Режим управления выключен');
-    return;
-  }
-  manageForm.reset();
-  formError(manageForm);
-  $('#pin-field').hidden = !pinRequired;
-  manageForm.elements.pin.required = pinRequired;
-  manageDialog.showModal();
-  if (pinRequired) manageForm.elements.pin.focus();
-});
-
-manageForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  formError(manageForm);
-  const pin = manageForm.elements.pin.value;
-  const submit = $('.submit', manageForm);
-  submit.disabled = true;
-  try {
-    await api('/api/manage', {pin});
-    teacherPin = pin;
-    setManaging(true);
-    manageDialog.close();
-    toast('Режим управления включён');
-  } catch (error) {
-    formError(manageForm, error.message);
-  } finally {
-    submit.disabled = false;
-  }
+  setManaging(!managing);
+  toast(managing ? 'Режим управления включён' : 'Режим управления выключен');
 });
 
 const pending = new Set();
@@ -290,7 +256,7 @@ async function advance(id, status, button) {
   pending.add(id);
   button.disabled = true;
   try {
-    await api('/api/advance', {id, status, pin: teacherPin});
+    await api('/api/advance', {id, status});
     toast(`Талон № ${ticketNumber(id)} · ${statusNames[status]}`);
   } catch (error) {
     toast(error.message);

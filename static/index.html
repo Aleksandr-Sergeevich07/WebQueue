@@ -74,7 +74,7 @@
     </section>
   </main>
 
-  <footer class="wrap footer"><span class="connection" id="connection"><i></i><span>Подключение к табло…</span></span><button type="button" class="text-button" id="manage"><svg class="icon"><use href="#settings"/></svg><span>Управление очередью</span></button></footer>
+  <footer class="wrap footer"><span class="connection" id="connection"><i></i><span>Подключение к табло…</span></span><button type="button" class="text-button" id="manage" aria-pressed="false"><svg class="icon"><use href="#settings"/></svg><span>Управление очередью</span></button></footer>
 
   <dialog id="join-dialog" aria-labelledby="join-title">
     <form id="join-form">
@@ -91,16 +91,6 @@
     </form>
   </dialog>
 
-  <dialog id="manage-dialog" aria-labelledby="manage-title">
-    <form id="manage-form">
-      <div class="dialog-head"><span class="lane-icon"><svg class="icon"><use href="#settings"/></svg></span><button type="button" class="icon-button" data-close aria-label="Закрыть"><svg class="icon"><use href="#close"/></svg></button></div>
-      <h2 id="manage-title">Управление очередью</h2>
-      <p class="dialog-intro">В этом режиме можно вызывать студентов и отмечать сдачу.</p>
-      <label class="field" id="pin-field">Код преподавателя <input type="password" name="pin" autocomplete="current-password"></label>
-      <p class="form-error" role="alert" hidden></p>
-      <button class="button button-lime submit" type="submit">Войти в режим управления <svg class="icon"><use href="#arrow"/></svg></button>
-    </form>
-  </dialog>
   <div id="toast" class="toast" role="status"></div>
 </body>
 </html>

@@ -39,21 +39,20 @@ class QueueTest(unittest.TestCase):
         stack = ExitStack()
         self.addCleanup(stack.close)
         folder = stack.enter_context(tempfile.TemporaryDirectory())
-        stack.enter_context(patch.multiple(app, DB=str(Path(folder) / 'test.sqlite3'), PIN='test-code'))
+        stack.enter_context(patch.object(app, 'DB', str(Path(folder) / 'test.sqlite3')))
         stack.enter_context(patch.dict(app.os.environ, {'QUEUE_DEMO': '0'}))
         app.initialize()
 
     def test_team_gets_one_shared_ticket_and_status_survives_restart(self):
         with serve() as base:
-            self.assertEqual(request(base), (200, {'tickets': [], 'pin_required': True}))
+            self.assertEqual(request(base), (200, {'tickets': []}))
             status, ticket = request(base, payload={'group_name': 'ис-21',
                                                    'members': ['Анна Иванова', 'Кирилл Петров'], 'labs': [5, 2, 5]})
             self.assertEqual(status, 201)
             self.assertEqual((ticket['group_name'], ticket['labs'], ticket['status']), ('ИС-21', [2, 5], 'waiting'))
             self.assertEqual(len(ticket['members']), 2)
             self.assertEqual(request(base)[1]['tickets'], [ticket])
-            change = {'id': ticket['id'], 'status': 'active', 'pin': 'test-code'}
-            self.assertEqual(request(base, '/api/advance', {**change, 'pin': 'wrong'})[0], 403)
+            change = {'id': ticket['id'], 'status': 'active'}
             self.assertEqual(request(base, '/api/advance', {**change, 'status': 'done'})[0], 409)
             self.assertEqual(request(base, '/api/advance', change)[1]['status'], 'active')
             self.assertEqual(request(base, '/api/advance', change)[0], 409)

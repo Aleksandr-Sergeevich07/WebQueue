@@ -1,4 +1,3 @@
-import hmac
 import json
 import os
 import re
@@ -11,8 +10,8 @@ from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parent
-DB = os.getenv('QUEUE_DB', str(ROOT / 'queue.sqlite3'))
-PIN = os.getenv('TEACHER_PIN', '')
+VOLUME_PATH = os.getenv('RAILWAY_VOLUME_MOUNT_PATH')
+DB = os.getenv('QUEUE_DB') or str(Path(VOLUME_PATH or ROOT) / 'queue.sqlite3')
 ASSETS = {'/': ('index.html', 'text/html'), '/app.css': ('app.css', 'text/css'),
           '/app.js': ('app.js', 'text/javascript'), '/ticket.svg': ('ticket.svg', 'image/svg+xml')}
 
@@ -101,7 +100,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/queue':
             with database() as db:
                 tickets = [serialize(row) for row in db.execute('SELECT * FROM tickets ORDER BY id')]
-            self.reply(200, {'tickets': tickets, 'pin_required': bool(PIN)})
+            self.reply(200, {'tickets': tickets})
         elif path in ASSETS:
             filename, content_type = ASSETS[path]
             self.send_data(200, (ROOT / 'static' / filename).read_bytes(), content_type)
@@ -112,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in ('/api/queue', '/api/advance', '/api/manage'):
+        if path not in ('/api/queue', '/api/advance'):
             self.reply(404, {'error': 'Действие не найдено.'})
             return
         try:
@@ -124,14 +123,6 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Некорректный запрос.')
         except (ValueError, UnicodeError):
             self.reply(400, {'error': 'Некорректный запрос.'})
-            return
-        if path != '/api/queue':
-            supplied = payload.get('pin')
-            if PIN and (not isinstance(supplied, str) or not hmac.compare_digest(supplied.encode(), PIN.encode())):
-                self.reply(403, {'error': 'Неверный код доступа.'})
-                return
-        if path == '/api/manage':
-            self.reply(200, {'ok': True})
             return
         try:
             with database() as db:
@@ -158,7 +149,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    initialize()
+    try:
+        initialize()
+    except sqlite3.OperationalError as error:
+        raise SystemExit(
+            f'Ошибка SQLite ({DB}): {error}. '
+            'Проверьте, что каталог базы существует и доступен на запись. '
+            'На Railway проверьте путь монтирования Volume и переменную QUEUE_DB.'
+        ) from error
     host = os.getenv('HOST', '0.0.0.0')
     port = int(os.getenv('PORT', '8000'))
     print(f'ЛабОчередь: http://localhost:{port}', flush=True)
