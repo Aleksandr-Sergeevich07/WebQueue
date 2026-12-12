@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>ЛабОчередь — электронная очередь</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-5.3 8a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L14 10V3M7 15h10m-5 3h.01"/></symbol>
+    <symbol id="screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><path d="M3 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m2-6a4 4 0 0 1 3 4v2M16 4a4 4 0 0 1 0 8"/><circle cx="9.5" cy="8" r="4"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--paper)"/><circle cx="15" cy="17" r="2" fill="var(--paper)"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" aria-label="ЛабОчередь, главная"><span class="brand-mark"><svg class="icon"><use href="#flask"/></svg></span><span>Лаб<span class="brand-light">Очередь</span><small>ЭЛЕКТРОННАЯ ОЧЕРЕДЬ</small></span></a>
+      <div class="header-actions">
+        <button id="display-mode" class="button button-outline" type="button" aria-pressed="false"><svg class="icon"><use href="#screen"/></svg><span>Режим табло</span></button>
+        <button class="button button-dark join-trigger" type="button"><svg class="icon"><use href="#plus"/></svg><span>Встать в очередь</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <div class="hero-label"><span></span> УЧЕБНОЕ ТАБЛО</div>
+        <h1 id="page-title">Очередь на сдачу<br><em>лабораторных</em></h1>
+        <p>Записывайтесь сами или бригадой<br class="hero-break"> и следите за своим талоном на табло.</p>
+      </div>
+      <img class="ticket-art" src="/ticket.svg" alt="" width="512" height="300">
+      <span class="hero-index" aria-hidden="true">ЛАБ / 01</span>
+    </section>
+
+    <section class="queue" aria-labelledby="queue-title">
+      <div class="queue-toolbar">
+        <div>
+          <div class="section-label"><svg class="icon"><use href="#grid"/></svg> ОБЩАЯ ОЧЕРЕДЬ</div>
+          <h2 id="queue-title">Табло очереди</h2>
+        </div>
+        <label class="filter"><svg class="icon"><use href="#users"/></svg><select id="group-filter" aria-label="Фильтр по группе"><option value="">Все группы</option></select><svg class="icon chevron"><use href="#chevron"/></svg></label>
+      </div>
+      <div id="board-error" class="board-error" role="status" hidden></div>
+      <div class="columns" id="columns">
+        <section class="lane waiting" aria-labelledby="waiting-title">
+          <div class="lane-head"><span class="lane-icon"><svg class="icon"><use href="#clock"/></svg></span><div><h3 id="waiting-title">В очереди</h3><p>Ожидают вызова</p></div><span class="count" id="waiting-count">0</span></div>
+          <div class="cards" id="waiting-cards"><p class="empty">Загружаем очередь…</p></div>
+        </section>
+        <section class="lane active" aria-labelledby="active-title">
+          <div class="lane-head"><span class="lane-icon"><svg class="icon"><use href="#bolt"/></svg></span><div><h3 id="active-title">На сдаче</h3><p>У преподавателя</p></div><span class="count" id="active-count">0</span></div>
+          <div class="cards" id="active-cards"><p class="empty">Загружаем очередь…</p></div>
+        </section>
+        <section class="lane done" aria-labelledby="done-title">
+          <div class="lane-head"><span class="lane-icon"><svg class="icon"><use href="#check"/></svg></span><div><h3 id="done-title">Сдано</h3><p>Завершённые заявки</p></div><span class="count" id="done-count">0</span></div>
+          <div class="cards" id="done-cards"><p class="empty">Загружаем очередь…</p></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer"><span class="connection" id="connection"><i></i><span>Подключение к табло…</span></span><button type="button" class="text-button" id="manage"><svg class="icon"><use href="#settings"/></svg><span>Управление очередью</span></button></footer>
+
+  <dialog id="join-dialog" aria-labelledby="join-title">
+    <form id="join-form">
+      <div class="dialog-head"><span class="lane-icon"><svg class="icon"><use href="#flask"/></svg></span><button type="button" class="icon-button" data-close aria-label="Закрыть"><svg class="icon"><use href="#close"/></svg></button></div>
+      <h2 id="join-title">Встать в очередь</h2>
+      <p class="dialog-intro">Получите один талон для себя или всей бригады.</p>
+      <fieldset class="mode-switch"><legend class="sr-only">Формат сдачи</legend><label><input type="radio" name="mode" value="solo" checked><span>Самостоятельно</span></label><label><input type="radio" name="mode" value="team"><span>Бригадой</span></label></fieldset>
+      <label class="field">Учебная группа <input name="group" required maxlength="24" placeholder="Например, ИС-21"></label>
+      <div id="members"></div>
+      <button type="button" class="text-button" id="add-member" hidden><svg class="icon"><use href="#plus"/></svg> Добавить участника</button>
+      <label class="field">Номера лабораторных работ <input name="labs" required maxlength="100" placeholder="Например, 2, 3, 5"><small>Укажите номера через запятую или пробел.</small></label>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="button button-lime submit" type="submit">Получить талон <svg class="icon"><use href="#arrow"/></svg></button>
+    </form>
+  </dialog>
+
+  <dialog id="manage-dialog" aria-labelledby="manage-title">
+    <form id="manage-form">
+      <div class="dialog-head"><span class="lane-icon"><svg class="icon"><use href="#settings"/></svg></span><button type="button" class="icon-button" data-close aria-label="Закрыть"><svg class="icon"><use href="#close"/></svg></button></div>
+      <h2 id="manage-title">Управление очередью</h2>
+      <p class="dialog-intro">В этом режиме можно вызывать студентов и отмечать сдачу.</p>
+      <label class="field" id="pin-field">Код преподавателя <input type="password" name="pin" autocomplete="current-password"></label>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="button button-lime submit" type="submit">Войти в режим управления <svg class="icon"><use href="#arrow"/></svg></button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

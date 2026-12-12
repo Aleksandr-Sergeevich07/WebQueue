@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="300" viewBox="0 0 512 300" fill="none">
+  <defs>
+    <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" stroke="#e9f2d9" stroke-opacity=".125"/></pattern>
+    <radialGradient id="fade"><stop offset=".36" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="mask"><ellipse cx="264" cy="150" rx="249" ry="155" fill="url(#fade)"/></mask>
+    <pattern id="code" width="11" height="26" patternUnits="userSpaceOnUse"><path d="M1 0v26m6-26v26m3-26v26" stroke="#20211b" stroke-width="1.5"/><path d="M4 0v26" stroke="#20211b" stroke-width="2.5"/></pattern>
+    <path id="ticket" d="M13 0h239q13 0 13 13v42a12 12 0 0 0 0 24v42q0 13-13 13H13Q0 134 0 121V79a12 12 0 0 0 0-24V13Q0 0 13 0Z"/>
+  </defs>
+  <rect x="10" y="0" width="502" height="300" fill="url(#grid)" mask="url(#mask)"/>
+  <path d="M64 225c6-40 70-110 158-152s186-61 217-28c28 31-23 95-115 148S98 279 72 250" stroke="#73766b" stroke-opacity=".55" stroke-dasharray="3 6"/>
+  <g transform="translate(144 35) rotate(12 132 67)">
+    <use href="#ticket" fill="#292b23" stroke="#666b53" stroke-width="1.5"/>
+    <path d="M198 9v116" stroke="#737760" stroke-dasharray="4 5"/>
+    <path d="M25 25h140m-140 8h85" stroke="#535846" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(111 92) rotate(-12 132 67)">
+    <use href="#ticket" transform="translate(3 7)" fill="#14150f" opacity=".55"/>
+    <use href="#ticket" fill="#d5fa68"/>
+    <path d="M194 9v116" stroke="#56692e" stroke-dasharray="3 5"/>
+    <text x="23" y="31" font-family="monospace" font-size="11" font-weight="bold" letter-spacing="1.6" fill="#29311c">ЛАБ • ТАЛОН</text>
+    <text x="19" y="88" font-family="Arial,sans-serif" font-size="55" font-weight="900" letter-spacing="-3" fill="#20211b">№ 015</text>
+    <rect x="24" y="102" width="97" height="15" fill="url(#code)"/>
+    <rect x="209" y="44" width="35" height="43" rx="9" fill="#20211b"/>
+    <path d="M223 54h8m-6 0v8l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9v-8m-7 13h10" stroke="#d5fa68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M424 102v22m-11-11h22m-18-7 14 14m0-14-14 14" stroke="#d5fa68" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M81 86v12m-6-6h12m316 113v12m-6-6h12" stroke="#c6e48b" stroke-opacity=".64" stroke-linecap="round"/>
+  <circle cx="91" cy="215" r="2.5" fill="#d5fa68"/><circle cx="455" cy="169" r="2" fill="#d5fa68" fill-opacity=".72"/><circle cx="362" cy="242" r="3" stroke="#84936a"/>
+</svg>
