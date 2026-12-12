@@ -1,0 +1,5 @@
+*
+!Dockerfile
+!app.py
+!static/
+!static/**

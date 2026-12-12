@@ -30,4 +30,30 @@ QUEUE_DEMO=0 QUEUE_DB=class.sqlite3 TEACHER_PIN='ваш-код' python3 app.py
 
 Без `TEACHER_PIN` управление доступно всем, кто открыл приложение. `QUEUE_DEMO=0` отключает примеры только для новой базы. Адрес и порт можно настроить переменными `HOST` и `PORT`.
 
+## Деплой из GitHub на Railway
+
+1. Создайте пустой репозиторий на GitHub. В папке проекта сохраните конфигурацию деплоя в Git и отправьте текущую ветку (подставьте свои имя пользователя и имя репозитория):
+
+   ```bash
+   git add Dockerfile .dockerignore README.md
+   git commit -m "Prepare Railway deployment"
+   git remote add origin https://github.com/USERNAME/REPOSITORY.git
+   git push -u origin HEAD
+   ```
+
+   Если `origin` уже настроен на нужный репозиторий, пропустите `git remote add`.
+
+2. В [Railway](https://railway.com/) выберите **New Project → Deploy from GitHub repo** и укажите свой репозиторий. Railway соберёт приложение по `Dockerfile`.
+3. Добавьте к сервису [Volume](https://docs.railway.com/guides/volumes) с путём монтирования `/data`. Во вкладке **Variables** задайте:
+
+   ```text
+   QUEUE_DB=/data/queue.sqlite3
+   QUEUE_DEMO=0
+   TEACHER_PIN=ваш-уникальный-код
+   ```
+
+   Примените изменения. Постоянный диск сохраняет очередь между деплоями. `QUEUE_DEMO=0` создаёт пустую базу на сервере; локальная база не переносится через GitHub. Railway передаёт переменную `PORT` автоматически, а приложение её читает.
+
+4. В настройках сервиса выберите **Networking → Public Networking → Generate Domain** и откройте выданную HTTPS-ссылку. При следующих `git push` в выбранную ветку Railway будет обновлять приложение автоматически.
+
 Проверка API: `python3 -m unittest discover -s tests -v`.
